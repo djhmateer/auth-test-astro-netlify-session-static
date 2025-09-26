@@ -3,20 +3,29 @@ export const prerender = false;
 
 import { getStore } from '@netlify/blobs';
 
-// Handle logout
+// AUTHENTICATION FLOW - LOGOUT PAGE
+// 1. User clicks "Logout" link from any protected page
+// 2. This page runs on server to clean up authentication
+// 3. Delete session from Netlify Blobs storage
+// 4. Clear the session cookie from browser
+// 5. Redirect to homepage (now unauthenticated)
+
+// Get the current session ID from the cookie
 const sessionId = Astro.cookies.get('session_id')?.value;
 
 if (sessionId) {
-  // Delete session from store
+  // SESSION EXISTS: Clean up authentication
+
+  // 1. Delete session data from Netlify Blobs storage
   const sessionsStore = getStore('sessions');
   await sessionsStore.delete(sessionId);
 
-  // Clear cookie
+  // 2. Clear the session cookie from the browser
   Astro.cookies.delete('session_id', {
-    path: '/'
+    path: '/'  // Clear from all paths
   });
 }
 
-// Redirect to home
+// 3. Redirect to homepage (user is now logged out)
 return Astro.redirect('/');
 ---

@@ -4,18 +4,32 @@ export const prerender = false;
 import Layout from '../../layouts/Layout.astro';
 import { getStore } from '@netlify/blobs';
 
+// AUTHENTICATION FLOW - PROTECTED PAGE
+// 1. User visits this protected route
+// 2. Check if session cookie exists
+// 3. If no cookie: redirect to login with return URL
+// 4. If cookie exists: validate session in Netlify Blobs
+// 5. If session invalid/expired: redirect to login
+// 6. If session valid: render protected content
+
+// 1. Get session ID from browser cookie
 const sessionId = Astro.cookies.get('session_id')?.value;
 
+// 2. NO SESSION COOKIE: User not logged in
 if (!sessionId) {
   return Astro.redirect('/login?redirect=' + encodeURIComponent('/projects/1'));
 }
 
+// 3. VALIDATE SESSION: Check if session exists and is valid in Netlify Blobs
 const sessionsStore = getStore('sessions');
 const sessionData = await sessionsStore.get(sessionId);
 
+// 4. INVALID SESSION: Session doesn't exist or user not authenticated
 if (!sessionData || !JSON.parse(sessionData).authenticated) {
   return Astro.redirect('/login?redirect=' + encodeURIComponent('/projects/1'));
 }
+
+// 5. VALID SESSION: User is authenticated, render the protected page
 ---
 
 <Layout>

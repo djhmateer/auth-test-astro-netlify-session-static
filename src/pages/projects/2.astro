@@ -4,6 +4,9 @@ export const prerender = false;
 import Layout from '../../layouts/Layout.astro';
 import { getStore } from '@netlify/blobs';
 
+// AUTHENTICATION FLOW - PROTECTED PAGE (same pattern as other protected pages)
+// This follows the same authentication check pattern as projects/1.astro
+
 const sessionId = Astro.cookies.get('session_id')?.value;
 
 if (!sessionId) {

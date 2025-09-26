@@ -4,35 +4,50 @@ export const prerender = false;
 import Layout from '../layouts/Layout.astro';
 import { getStore } from '@netlify/blobs';
 
+// AUTHENTICATION FLOW - LOGIN PAGE
+// 1. User visits protected route (/projects/*) without authentication
+// 2. Protected route redirects here with ?redirect=/original/path
+// 3. User enters password and submits form (POST request)
+// 4. If password correct: create session in Netlify Blobs + set cookie + redirect
+// 5. If password wrong: show error message
+
+// Get the redirect URL from query params (where to send user after login)
 const redirectTo = Astro.url.searchParams.get('redirect') || '/projects';
 
+// Handle form submission (POST request)
 if (Astro.request.method === 'POST') {
   const formData = await Astro.request.formData();
   const password = formData.get('password') as string;
 
   if (password === '1') {
-    // Create session
+    // PASSWORD CORRECT: Create authenticated session
+
+    // 1. Generate unique session ID
     const sessionId = crypto.randomUUID();
+
+    // 2. Create session data with authentication flag and timestamp
     const sessionData = {
       authenticated: true,
       timestamp: Date.now(),
     };
 
+    // 3. Store session in Netlify Blobs (server-side storage)
     const sessionsStore = getStore('sessions');
     await sessionsStore.set(sessionId, JSON.stringify(sessionData));
 
-    // Set cookie and redirect
+    // 4. Set secure HTTP-only cookie with session ID
     Astro.cookies.set('session_id', sessionId, {
-      httpOnly: true,
-      secure: true,
-      sameSite: 'lax',
-      maxAge: 86400, // 24 hours
-      path: '/'
+      httpOnly: true,      // Cannot be accessed by client-side JS (security)
+      secure: true,        // Only sent over HTTPS in production
+      sameSite: 'lax',     // CSRF protection
+      maxAge: 86400,       // 24 hours expiry
+      path: '/'            // Available to all routes
     });
 
+    // 5. Redirect user to originally requested page
     return Astro.redirect(redirectTo);
   } else {
-    // Invalid password
+    // PASSWORD INCORRECT: Set error status (will show error message below)
     Astro.response.status = 401;
   }
 }
@@ -44,6 +59,10 @@ const isError = Astro.response.status === 401;
   <main style="padding: 2rem; max-width: 400px; margin: 4rem auto;">
     <h1>Login Required</h1>
     <p>Please enter the password to access the projects area.</p>
+
+    <div style="background: #e8f4fd; border: 1px solid #bee5eb; color: #0c5460; padding: 1rem; border-radius: 4px; margin: 1rem 0; font-size: 0.9rem;">
+      💡 <strong>Demo hint:</strong> The password is <code style="background: #fff; padding: 0.2em 0.4em; border-radius: 3px;">1</code>
+    </div>
 
     {isError && (
       <div style="background: #fee; border: 1px solid #fcc; color: #c00; padding: 1rem; border-radius: 4px; margin-bottom: 1rem;">

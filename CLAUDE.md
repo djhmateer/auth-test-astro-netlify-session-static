@@ -36,10 +36,45 @@ src/
 
 ## Authentication System
 
-- **Protected Routes**: `/projects/*` routes require authentication with password "1"
-- **Session Storage**: Uses Netlify Blobs for server-side session storage
-- **Login Flow**: Users are redirected to `/login` if not authenticated, then back to requested page
-- **Logout**: `/logout` clears session and redirects to home
+### Overview
+This project implements a simple password-based authentication system using Netlify Blobs for session storage.
+
+**Password**: `1` (for demo purposes)
+
+### Authentication Flow
+
+1. **Accessing Protected Routes**:
+   - User visits any `/projects/*` route without authentication
+   - Server checks for `session_id` cookie
+   - If no cookie or invalid session → redirect to `/login?redirect=/original/path`
+
+2. **Login Process** (`/login`):
+   - User enters password and submits form (POST request)
+   - Server validates password (hardcoded as "1")
+   - If correct:
+     - Generate unique session ID using `crypto.randomUUID()`
+     - Store session data in Netlify Blobs: `{authenticated: true, timestamp: Date.now()}`
+     - Set secure HTTP-only cookie with session ID
+     - Redirect to originally requested page
+   - If incorrect: show error message
+
+3. **Session Validation** (on every protected route):
+   - Extract `session_id` from cookie
+   - Look up session data in Netlify Blobs
+   - Verify session exists and `authenticated: true`
+   - If valid: render protected content
+   - If invalid: redirect to login
+
+4. **Logout Process** (`/logout`):
+   - Delete session from Netlify Blobs storage
+   - Clear session cookie from browser
+   - Redirect to homepage
+
+### Security Features
+- **HTTP-Only Cookies**: Cannot be accessed by client-side JavaScript
+- **Secure Flag**: Only sent over HTTPS in production
+- **SameSite Protection**: CSRF mitigation
+- **Server-Side Storage**: Sessions stored securely in Netlify Blobs, not in cookies
 
 ## Development Notes
 
