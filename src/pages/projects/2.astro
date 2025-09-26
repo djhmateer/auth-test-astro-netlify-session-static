@@ -1,0 +1,42 @@
+---
+export const prerender = false;
+
+import Layout from '../../layouts/Layout.astro';
+import { getStore } from '@netlify/blobs';
+
+const sessionId = Astro.cookies.get('session_id')?.value;
+
+if (!sessionId) {
+  return Astro.redirect('/login?redirect=' + encodeURIComponent('/projects/2'));
+}
+
+const sessionsStore = getStore('sessions');
+const sessionData = await sessionsStore.get(sessionId);
+
+if (!sessionData || !JSON.parse(sessionData).authenticated) {
+  return Astro.redirect('/login?redirect=' + encodeURIComponent('/projects/2'));
+}
+---
+
+<Layout>
+  <main style="padding: 2rem; max-width: 800px; margin: 0 auto;">
+    <h1>Project 2</h1>
+    <p>This is the second project page. Another protected area that requires authentication!</p>
+
+    <div style="margin-top: 2rem;">
+      <h2>Project Details</h2>
+      <ul>
+        <li>Project ID: 2</li>
+        <li>Status: In Development</li>
+        <li>Created: February 2024</li>
+        <li>Type: Mobile Application</li>
+      </ul>
+    </div>
+
+    <div style="margin-top: 2rem;">
+      <a href="/projects/1" style="margin-right: 1rem; padding: 0.5rem 1rem; background: #3245ff; color: white; text-decoration: none; border-radius: 4px;">Go to Project 1</a>
+      <a href="/projects" style="margin-right: 1rem; padding: 0.5rem 1rem; background: #666; color: white; text-decoration: none; border-radius: 4px;">Back to Projects</a>
+      <a href="/logout" style="padding: 0.5rem 1rem; background: #dc3545; color: white; text-decoration: none; border-radius: 4px;">Logout</a>
+    </div>
+  </main>
+</Layout>

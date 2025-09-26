@@ -1,0 +1,45 @@
+---
+export const prerender = false;
+
+import Layout from '../../layouts/Layout.astro';
+import { getStore } from '@netlify/blobs';
+
+const sessionId = Astro.cookies.get('session_id')?.value;
+
+if (!sessionId) {
+  return Astro.redirect('/login?redirect=' + encodeURIComponent('/projects'));
+}
+
+const sessionsStore = getStore('sessions');
+const sessionData = await sessionsStore.get(sessionId);
+
+if (!sessionData || !JSON.parse(sessionData).authenticated) {
+  return Astro.redirect('/login?redirect=' + encodeURIComponent('/projects'));
+}
+---
+
+<Layout>
+  <main style="padding: 2rem; max-width: 800px; margin: 0 auto;">
+    <h1>Projects Dashboard</h1>
+    <p>Welcome to the protected projects area! Here are your available projects:</p>
+
+    <div style="margin-top: 2rem; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));">
+      <div style="border: 1px solid #ddd; padding: 1.5rem; border-radius: 8px; background: #f9f9f9;">
+        <h3>Project 1</h3>
+        <p>Web Application - Active</p>
+        <a href="/projects/1" style="padding: 0.5rem 1rem; background: #3245ff; color: white; text-decoration: none; border-radius: 4px; display: inline-block; margin-top: 1rem;">View Project</a>
+      </div>
+
+      <div style="border: 1px solid #ddd; padding: 1.5rem; border-radius: 8px; background: #f9f9f9;">
+        <h3>Project 2</h3>
+        <p>Mobile Application - In Development</p>
+        <a href="/projects/2" style="padding: 0.5rem 1rem; background: #3245ff; color: white; text-decoration: none; border-radius: 4px; display: inline-block; margin-top: 1rem;">View Project</a>
+      </div>
+    </div>
+
+    <div style="margin-top: 2rem;">
+      <a href="/" style="margin-right: 1rem; padding: 0.5rem 1rem; background: #666; color: white; text-decoration: none; border-radius: 4px;">Back to Home</a>
+      <a href="/logout" style="padding: 0.5rem 1rem; background: #dc3545; color: white; text-decoration: none; border-radius: 4px;">Logout</a>
+    </div>
+  </main>
+</Layout>

@@ -1,0 +1,22 @@
+---
+export const prerender = false;
+
+import { getStore } from '@netlify/blobs';
+
+// Handle logout
+const sessionId = Astro.cookies.get('session_id')?.value;
+
+if (sessionId) {
+  // Delete session from store
+  const sessionsStore = getStore('sessions');
+  await sessionsStore.delete(sessionId);
+
+  // Clear cookie
+  Astro.cookies.delete('session_id', {
+    path: '/'
+  });
+}
+
+// Redirect to home
+return Astro.redirect('/');
+---

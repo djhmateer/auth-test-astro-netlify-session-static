@@ -34,9 +34,21 @@ src/
 - **Type Safety**: Uses `astro/tsconfigs/strict` for TypeScript configuration
 - **Assets**: Static assets imported as modules with `.src` property access
 
+## Authentication System
+
+- **Protected Routes**: `/projects/*` routes require authentication with password "1"
+- **Session Storage**: Uses Netlify Blobs for server-side session storage
+- **Login Flow**: Users are redirected to `/login` if not authenticated, then back to requested page
+- **Logout**: `/logout` clears session and redirects to home
+
 ## Development Notes
 
 - The project uses pnpm as the package manager
+- **Static Output**: Configured for static generation by default
+- **Protected Pages**: Only authentication-related pages use `export const prerender = false` for SSR:
+  - `/login` - Login form and authentication logic
+  - `/logout` - Session cleanup and redirect
+  - `/projects/*` - All protected project pages
 - Astro components follow the standard structure with frontmatter (---), HTML template, and scoped styles
 - Assets are imported and accessed via their `.src` property (e.g., `astroLogo.src`)
 - The Layout.astro component provides the base HTML structure with a `<slot />` for content injection
